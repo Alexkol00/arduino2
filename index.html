@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arduino для СПО</title>
+<meta name="claude:search" content="Учебный сайт-справочник по Arduino для студентов колледжа: устройство платы UNO, линейка плат, память, порты, ШИМ, АЦП, шины UART, I2C, SPI, датчики, питание, связь, отладка. Интерактивная схема платы с подсказками, живые демо ШИМ и АЦП, калькуляторы резистора светодиода и нагрева стабилизатора, тест для самопроверки. Похож на иллюстрированный учебник-плату в цветах Arduino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружелюбный учебник мастерской — коротко, с картинкой на каждую мысль
+   IDEA: сайт ведёт себя как сама плата Arduino — шелкография, медь, разъёмы
+   PICTURE: большая интерактивная плата UNO, по которой можно «тыкать»
+   COLOUR and TYPE: бирюза Arduino, медь дорожек, белая шелкография; Unbounded + Golos Text
+   LAYOUT: полосы на всю ширину, каждая часть — схема + короткий текст + живое демо */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f8,#0b1617);--card:light-dark(#fff,#122224);--ink:light-dark(#10292b,#e4f1f0);--mut:light-dark(#4c6668,#9bb7b6);--teal:#00979d;--deep:light-dark(#00666b,#3fc6cb);--cu:light-dark(#b8661a,#f0a24e);--red:light-dark(#c62f1c,#ff7a64);--line:light-dark(#d3e2e1,#23393b);--pcb:#00797e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,3.6vw,40px)}h3{font-size:19px;font-weight:500}
+p{margin:0 0 .8em;max-width:68ch}a{color:var(--deep)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.w{max-width:1240px;margin:0 auto}
+.alt{background:light-dark(#e6f1f0,#0f1e20)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.g{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre{overflow-x:auto;background:#0d1c1e;color:#d9efe9;border-radius:12px;padding:14px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;margin:0;position:relative}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+:not(pre)>code{background:light-dark(#e3eeed,#1b3133);padding:1px 6px;border-radius:5px}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:700;background:light-dark(#dcecea,#16292b)}
+.n{text-align:right;white-space:nowrap}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--ink);cursor:pointer;font-weight:500}
+.btn.on,.btn:hover{background:var(--teal);color:#fff}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+select{min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tip{border-left:5px solid var(--cu);background:light-dark(#fdf3e7,#2a2014);padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+.warn{border-left-color:var(--red);background:light-dark(#fdecea,#2c1715)}
+.big{font:700 clamp(28px,4vw,44px)/1 Unbounded,sans-serif;color:var(--deep)}
+.cp{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid #3d5a5c;background:#183032;color:#cfe;cursor:pointer}
+.stack td{}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:700}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);scrollbar-width:thin}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px;white-space:nowrap;min-height:40px;display:flex;align-items:center}
+.nav a:hover{background:var(--teal);color:#fff}
+.nav b{font-family:Unbounded;color:var(--teal);font-size:15px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav"><div class="scroll">
+<a href="#top"><b>Arduino</b></a><a href="#what">Что это</a><a href="#boards">Платы</a><a href="#arch">Внутри МК</a><a href="#io">Пины и ШИМ</a><a href="#bus">Шины</a><a href="#time">Время</a><a href="#tools">Среда</a><a href="#lang">Язык</a><a href="#libs">Библиотеки</a><a href="#elec">Электроника</a><a href="#sens">Датчики</a><a href="#power">Питание</a><a href="#net">Связь</a><a href="#proj">Проекты</a><a href="#debug">Отладка</a><a href="#pro">Продвинутое</a><a href="#alt">Альтернативы</a><a href="#quiz">Тест</a><a href="#cheat">Шпаргалка</a>
+</div></nav>
+
+<style>
+.hero{background:var(--pcb);color:#fff;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 0);background-size:22px 22px}
+.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,56px)}
+.hero p{color:#dff5f4;font-size:18px}
+.uno{min-height:auto;aspect-ratio:680/500}
+.hs{cursor:pointer;transition:filter .2s}.hs:hover,.hs.sel{filter:drop-shadow(0 0 6px #ffd28a) brightness(1.15)}
+.silk{fill:#fff;font:600 13px "JetBrains Mono",monospace}
+.info{background:#06484b;border-radius:14px;padding:16px 18px;min-height:150px;border:1px solid #2aa9ad}
+.info h3{color:#ffd28a;margin-bottom:.3em}
+.info p{color:#e5f7f6;font-size:16px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chips span{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:99px;font-size:14px}
+@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
+</style>
+<header class="band hero" id="top"><div class="w">
+<div>
+<h1>Arduino: от мигающего светодиода до IoT</h1>
+<p>Интерактивный справочник для студентов СПО. Нажимайте на детали платы справа: каждая расскажет, зачем она нужна.</p>
+<div class="info" id="info" aria-live="polite"><h3>Arduino UNO R3</h3><p>Эталонная учебная плата: микроконтроллер ATmega328P, 16 МГц, 32 КБ Flash, 2 КБ SRAM, логика 5 В. Выберите любую деталь на схеме.</p></div>
+<div class="chips"><span>17 тем</span><span>6 живых демо</span><span>Тест на 8 вопросов</span></div>
+</div>
+<div class="fig uno"><svg id="uno" viewBox="0 0 680 500" role="img" aria-label="Схема платы Arduino UNO с кликабельными деталями">
+<defs><linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14a9ae"/><stop offset="1" stop-color="#007a80"/></linearGradient>
+<linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#9aa3ab"/></linearGradient></defs>
+<rect x="46" y="46" width="610" height="420" rx="20" fill="#003f42" opacity=".5"/>
+<rect x="40" y="40" width="610" height="420" rx="20" fill="url(#pcbg)" stroke="#5fd6da" stroke-width="2"/>
+<g fill="none" stroke="#e0a050" stroke-width="2" opacity=".55"><path d="M130 130 H220 V250 H330"/><path d="M130 360 H200 V300 H330"/><path d="M420 290 V95"/><path d="M500 290 V95"/><path d="M560 360 V420"/><path d="M380 360 V420"/><path d="M610 250 H640"/></g>
+<circle cx="70" cy="70" r="9" fill="#0a5f62" stroke="#c9d" stroke-width="0"/><circle cx="620" cy="70" r="9" fill="#0a5f62"/><circle cx="620" cy="430" r="9" fill="#0a5f62"/><circle cx="90" cy="430" r="9" fill="#0a5f62"/>
+<g class="hs" data-k="usb"><rect x="12" y="82" width="120" height="96" rx="6" fill="url(#met)" stroke="#6b737a"/><rect x="34" y="104" width="60" height="52" rx="4" fill="#3a4148"/><text class="silk" x="22" y="198" style="fill:#fff">USB</text></g>
+<g class="hs" data-k="jack"><rect x="12" y="320" width="118" height="100" rx="8" fill="#1e2226"/><circle cx="60" cy="370" r="22" fill="#3a4046"/><circle cx="60" cy="370" r="7" fill="#c9cdd1"/><text class="silk" x="18" y="442">7–12 В</text></g>
+<g class="hs" data-k="reg"><rect x="148" y="330" width="44" height="40" rx="3" fill="#24292d"/><rect x="152" y="318" width="36" height="14" fill="#9aa3ab"/><text class="silk" x="140" y="390" style="font-size:11px">5V REG</text></g>
+<g class="hs" data-k="usbchip"><rect x="160" y="102" width="52" height="52" rx="4" fill="#1c2124"/><text class="silk" x="166" y="133" style="font-size:10px">16U2</text></g>
+<g class="hs" data-k="reset"><rect x="150" y="54" width="40" height="34" rx="5" fill="#d8dcdf"/><circle cx="170" cy="71" r="11" fill="#c5312a"/><text class="silk" x="196" y="76" style="font-size:11px">RESET</text></g>
+<g class="hs" data-k="crystal"><rect x="228" y="226" width="64" height="26" rx="13" fill="url(#met)" stroke="#6b737a"/><text class="silk" x="232" y="274" style="font-size:11px">16 МГц</text></g>
+<g class="hs" data-k="led"><rect x="300" y="112" width="14" height="10" fill="#ffd34d"/><rect x="300" y="130" width="14" height="10" fill="#7cf07c"/><rect x="300" y="148" width="14" height="10" fill="#ffb347"/><text class="silk" x="322" y="122" style="font-size:11px">L</text><text class="silk" x="322" y="140" style="font-size:11px">ON</text><text class="silk" x="322" y="158" style="font-size:11px">TX/RX</text></g>
+<g class="hs" data-k="digital"><rect x="248" y="50" width="390" height="30" rx="3" fill="#15191b"/><g id="dpins"></g><text class="silk" x="330" y="102">DIGITAL (PWM ~)</text></g>
+<g class="hs" data-k="mcu"><rect x="330" y="292" width="290" height="66" rx="4" fill="#15191b"/><g id="legs"></g><text class="silk" x="398" y="331" style="font-size:15px">ATMEGA328P</text></g>
+<g class="hs" data-k="icsp"><rect x="604" y="210" width="36" height="54" rx="3" fill="#15191b"/><g fill="#c9a24a"><circle cx="614" cy="222" r="4"/><circle cx="630" cy="222" r="4"/><circle cx="614" cy="237" r="4"/><circle cx="630" cy="237" r="4"/><circle cx="614" cy="252" r="4"/><circle cx="630" cy="252" r="4"/></g><text class="silk" x="560" y="200" style="font-size:12px">ICSP</text></g>
+<g class="hs" data-k="power"><rect x="224" y="420" width="170" height="30" rx="3" fill="#15191b"/><g id="ppins"></g><text class="silk" x="270" y="410">POWER</text></g>
+<g class="hs" data-k="analog"><rect x="412" y="420" width="140" height="30" rx="3" fill="#15191b"/><g id="apins"></g><text class="silk" x="430" y="410">ANALOG IN</text></g>
+<text x="380" y="215" style="fill:#fff;font:700 44px Unbounded,sans-serif;opacity:.9">UNO</text>
+</svg></div>
+</div></header>
+
+<style>
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative;margin-top:24px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:22px;height:4px;background:var(--cu);border-radius:2px}
+.tl div{padding:0 12px 0 0;position:relative}
+.tl b{display:inline-block;background:var(--cu);color:#fff;font:700 14px Unbounded;padding:8px 12px;border-radius:99px;position:relative;margin-bottom:10px;white-space:nowrap}
+.tl p{font-size:15px}
+@media(max-width:800px){.tl{grid-template-columns:1fr;gap:12px}.tl::before{left:20px;right:auto;width:4px;top:0;bottom:0;height:auto}.tl div{padding-left:0}}
+.trio svg{width:64px;height:64px;display:block;margin-bottom:8px}
+</style>
+<section class="band" id="what"><div class="w">
+<h2>Что такое Arduino</h2>
+<p>Это открытая платформа для быстрого создания электронных устройств. Её придумали, чтобы электронику могли собирать не только инженеры, но и студенты, дизайнеры, художники.</p>
+<div class="g g3 trio">
+<div class="card"><svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="6" fill="#00979d"/><rect x="22" y="24" width="20" height="16" fill="#15191b"/><g fill="#e0a050"><rect x="12" y="10" width="4" height="6"/><rect x="20" y="10" width="4" height="6"/><rect x="28" y="10" width="4" height="6"/><rect x="36" y="10" width="4" height="6"/><rect x="44" y="10" width="4" height="6"/></g></svg><h3>Железо</h3><p>Плата с микроконтроллером, стабилизатором питания, USB-преобразователем и разъёмами.</p></div>
+<div class="card"><svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="44" rx="6" fill="#10292b"/><path d="M18 26l-6 6 6 6M46 26l6 6-6 6M36 22l-8 20" stroke="#3fc6cb" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Программы</h3><p>Arduino IDE и фреймворк: набор готовых функций поверх языка C/C++.</p></div>
+<div class="card"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="10" fill="#e0a050"/><g fill="#00979d"><circle cx="12" cy="14" r="7"/><circle cx="52" cy="14" r="7"/><circle cx="12" cy="50" r="7"/><circle cx="52" cy="50" r="7"/></g><path d="M17 19l8 7M47 19l-8 7M17 45l8-7M47 45l-8-7" stroke="#4c6668" stroke-width="3"/></svg><h3>Экосистема</h3><p>Тысячи библиотек, шилды (платы расширения), форумы, документация и готовые проекты.</p></div>
+</div>
+<h3 style="margin-top:32px">Немного истории</h3>
+<div class="tl">
+<div><b>2003</b><p>Эрнандо Барраган создаёт платформу Wiring в институте дизайна в Иврее (Италия).</p></div>
+<div><b>2005</b><p>Массимо Банци и коллеги делают Arduino. Название — в честь бара «Bar di Re Arduino».</p></div>
+<div><b>2008</b><p>Взрыв популярности: десятки плат и тысячи библиотек.</p></div>
+<div><b>2016</b><p>Две враждовавшие компании снова объединяются в Arduino AG.</p></div>
+<div><b>2020-е</b><p>32-битные платы: UNO R4, Nano ESP32, GIGA R1, промышленный Opta.</p></div>
+</div>
+<div class="g g2" style="margin-top:28px">
+<div class="tip"><b>Открытость.</b> Схемы плат публикуются свободно, поэтому есть много клонов (Elegoo, RobotDyn и др.). Но слово «Arduino» — защищённая марка: клон может называться только «Arduino-совместимым».</div>
+<div class="tip warn"><b>Где Arduino не подходит:</b> жёсткое реальное время без доработки, обработка видео, тяжёлые вычисления, устройства с промышленной сертификацией (кроме линейки Pro).</div>
+</div>
+</div></section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+#pickOut{margin-top:12px;font-size:17px}
+#pickOut b{color:var(--deep)}
+</style>
+<section class="band alt" id="boards"><div class="w">
+<h2>Какие бывают платы</h2>
+<p>Классические платы — 8-битные AVR с логикой 5 В. Современные — 32-битные ARM и ESP с логикой 3,3 В, быстрее и с большим объёмом памяти.</p>
+<div class="tabs" role="tablist" id="btabs"><button class="btn on" data-f="avr">8 бит AVR</button><button class="btn" data-f="arm">32 бит ARM / ESP</button><button class="btn" data-f="pro">Arduino Pro</button></div>
+<div class="card" style="padding:0;overflow:hidden"><table class="stack"><thead><tr><th>Плата</th><th>Микроконтроллер</th><th class="n">Частота</th><th class="n">Flash</th><th class="n">SRAM</th><th>Логика</th><th>Фишка</th></tr></thead><tbody id="btab"></tbody></table></div>
+<h3 style="margin-top:28px">Подбери плату под задачу</h3>
+<div class="pick" id="pick"></div>
+<p id="pickOut" aria-live="polite">Нажмите на задачу.</p>
+</div></section>
+
+<style>
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mbar{height:30px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}
+.mbar i{display:block;height:100%}
+.sram{display:flex;height:64px;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--card);margin:14px 0 8px;position:relative}
+.sram div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;transition:width .35s;white-space:nowrap;overflow:hidden}
+#crash{color:var(--red);font-weight:700;min-height:1.6em}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.flow span{background:var(--card);border:2px solid var(--teal);border-radius:10px;padding:10px 14px;font-size:15px}
+.flow i{font-style:normal;color:var(--cu);font-weight:700;font-size:20px}
+@media(max-width:700px){.mem{grid-template-columns:1fr}}
+</style>
+<section class="band" id="arch"><div class="w">
+<h2>Что внутри микроконтроллера</h2>
+<p>ATmega328P — 8-битный RISC-микроконтроллер. У него <b>гарвардская архитектура</b>: программа и данные лежат в разных памятях. Большинство команд выполняется за 1 такт, питание 1,8–5,5 В.</p>
+<div class="mem">
+<div class="card"><h3>Flash — 32 КБ</h3><div class="mbar"><i style="width:100%;background:var(--teal)"></i></div><p>Здесь живёт программа и константы. Около 0,5 КБ занимает загрузчик Optiboot. Сохраняется без питания.</p></div>
+<div class="card"><h3>SRAM — 2 КБ</h3><div class="mbar"><i style="width:6.25%;background:var(--cu)"></i></div><p>Переменные, стек и куча. В 16 раз меньше Flash — это главный дефицит на UNO. Стирается при выключении.</p></div>
+<div class="card"><h3>EEPROM — 1 КБ</h3><div class="mbar"><i style="width:3.1%;background:#7a5cc4"></i></div><p>Настройки, которые нужно сохранить: около 100 000 циклов записи на ячейку.</p></div>
+</div>
+<h3 style="margin-top:28px">Почему плата «зависает»: стек против кучи</h3>
+<p>Куча растёт от начала SRAM вправо, стек — от конца влево. Если они встретятся, данные портятся. Попробуйте сами:</p>
+<div class="sram" aria-label="Модель SRAM"><div id="sGlob" style="width:22%;background:#4c6668">глобальные</div><div id="sHeap" style="width:8%;background:var(--cu)">куча</div><div id="sFree" style="flex:1;color:var(--mut)">свободно</div><div id="sStack" style="width:10%;background:var(--teal)">стек</div></div>
+<div class="tabs"><button class="btn" id="bStr">Создать String</button><button class="btn" id="bFn">Вызвать функцию</button><button class="btn" id="bRst">Перезагрузить</button></div>
+<div id="crash" aria-live="polite"></div>
+<div class="g g2" style="margin-top:12px">
+<div class="card"><h3>Загрузчик (bootloader)</h3><div class="flow"><span>Сброс</span><i>→</i><span>Ждёт команду по UART</span><i>→</i><span>Есть прошивка? Пишет во Flash</span><i>→</i><span>Иначе запускает скетч</span></div></div>
+<div class="card"><h3>ICSP и программатор</h3><p>6 контактов: MOSI, MISO, SCK, RESET, VCC, GND. Через USBasp или другую Arduino со скетчем <b>ArduinoISP</b> можно прошить МК напрямую. Загрузчик при этом стирается.</p><p>Частота задаётся <b>fuse-битами</b> — из скетча их не поменять.</p></div>
+</div>
+<div class="tip">На 32-битных платах <code>int</code> занимает 4 байта, а на AVR — 2. Прямая работа с регистрами между архитектурами не переносится.</div>
+</div></section>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.wave{min-height:150px}
+.ledw{display:flex;align-items:center;gap:18px}
+#ledC{transition:opacity .1s}
+.bits{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.bits span{width:30px;height:38px;display:grid;place-items:center;border-radius:6px;font:600 16px "JetBrains Mono";background:var(--line)}
+.bits span.on{background:var(--teal);color:#fff}
+.kv{display:flex;flex-wrap:wrap;gap:24px;margin-top:8px}.kv small{display:block;color:var(--mut);font-size:14px}
+@media(max-width:760px){.demo{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="io"><div class="w">
+<h2>Пины: цифра, аналог и ШИМ</h2>
+<div class="g g2">
+<div class="card"><h3>Цифровые входы и выходы</h3>
+<pre><button class="cp">Копировать</button>pinMode(pin, OUTPUT);       // выход
+pinMode(pin, INPUT_PULLUP); // вход с подтяжкой 20–50 кОм
+digitalWrite(pin, HIGH);    // 1
+int v = digitalRead(pin);   // чтение</pre>
+<div class="tip warn">Не более <b>20 мА</b> на пин (предел 40 мА) и <b>200 мА</b> на весь чип. У 3,3-вольтовых плат — около 7 мА.</div></div>
+<div class="card"><h3>Пороги логики при 5 В</h3>
+<svg viewBox="0 0 300 170" style="width:100%;height:auto" role="img" aria-label="Шкала порогов логики">
+<rect x="70" y="10" width="60" height="150" fill="var(--line)"/><rect x="70" y="10" width="60" height="60" fill="#00979d"/><rect x="70" y="115" width="60" height="45" fill="#4c6668"/>
+<g style="font:13px Golos Text;fill:var(--ink)"><text x="10" y="16">5 В</text><text x="10" y="74">3 В</text><text x="10" y="119">1,5 В</text><text x="10" y="160">0 В</text>
+<text x="142" y="44">«1»: от 0,6·VCC</text><text x="142" y="96">неопределённо</text><text x="142" y="142">«0»: до 0,3·VCC</text></g></svg></div>
+</div>
+
+<h3 style="margin-top:28px">Демо: ШИМ — «почти аналоговый» выход</h3>
+<div class="card demo">
+<div><p><code>analogWrite(9, <b id="pwV">128</b>);</code> — пин быстро включается и выключается. Доля времени во включённом состоянии (скважность) задаёт яркость или скорость.</p>
+<input type="range" id="pw" min="0" max="255" value="128" aria-label="Значение ШИМ 0–255">
+<div class="kv"><div><small>Заполнение</small><span class="big" id="pwD">50%</span></div><div><small>Среднее напряжение</small><span class="big" id="pwU">2,51 В</span></div></div>
+<p style="margin-top:10px;font-size:15px">На UNO ШИМ есть на пинах 3, 5, 6, 9, 10, 11. Частота: ~980 Гц на 5 и 6, ~490 Гц на остальных.</p></div>
+<div class="ledw"><div class="fig wave" style="flex:1"><svg id="pwS" viewBox="0 0 320 150" preserveAspectRatio="none"></svg></div>
+<svg width="70" height="110" viewBox="0 0 70 110" aria-hidden="true"><circle id="ledC" cx="35" cy="35" r="30" fill="#ff4b3a" opacity=".5"/><circle cx="35" cy="35" r="22" fill="#ff8a7a"/><rect x="24" y="62" width="4" height="46" fill="#9aa3ab"/><rect x="42" y="62" width="4" height="36" fill="#9aa3ab"/></svg></div>
+</div>
+
+<h3 style="margin-top:28px">Демо: АЦП — как плата «видит» напряжение</h3>
+<div class="card demo">
+<div><p>10-битный АЦП превращает 0…опорное напряжение в число 0…1023. Одно измерение — около 100 мкс.</p>
+<label>Напряжение на A0: <b id="adV">2,50 В</b></label><input type="range" id="ad" min="0" max="5" step="0.01" value="2.5" aria-label="Напряжение на входе">
+<label style="display:block;margin-top:8px">Опорное: <select id="ref"><option value="5">DEFAULT — 5 В</option><option value="1.1">INTERNAL — 1,1 В</option></select></label></div>
+<div><small style="color:var(--mut)">analogRead(A0) вернёт</small><div class="big" id="adR">512</div><div class="bits" id="bits"></div><p id="adN" style="font-size:15px;color:var(--mut)">Шаг одного деления: 4,9 мВ</p></div>
+</div>
+<div class="tip">Настоящий аналоговый выход (ЦАП) есть у Due, Zero, UNO R4 (A0, 12 бит) и GIGA. На UNO R3 — только ШИМ.</div>
+</div></section>
+
+<style>
+.buses svg{width:100%;height:auto;display:block;margin:8px 0}
+.buses .t{font:12.5px "Golos Text";fill:var(--ink)}
+.buses .h{font:700 13px "JetBrains Mono";fill:#fff}
+</style>
+<section class="band" id="bus"><div class="w buses">
+<h2>Как плата разговаривает с модулями</h2>
+<div class="g g3">
+<div class="card"><h3>UART (Serial)</h3>
+<svg viewBox="0 0 260 120" role="img" aria-label="Схема UART"><rect x="5" y="20" width="80" height="80" rx="10" fill="#00979d"/><text class="h" x="22" y="64">UNO</text><rect x="175" y="20" width="80" height="80" rx="10" fill="#4c6668"/><text class="h" x="187" y="64">Модуль</text>
+<path d="M85 45H175" stroke="#e0a050" stroke-width="3" marker-end="url(#ar)"/><path d="M175 78H85" stroke="#3fc6cb" stroke-width="3" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<text class="t" x="105" y="38">TX → RX</text><text class="t" x="105" y="98">RX ← TX</text></svg>
+<p>2 провода крест-накрест. На UNO — пины 0 и 1, они же заняты USB. У Mega — 4 порта.</p>
+<pre><button class="cp">Копировать</button>Serial.begin(115200);
+Serial.println(t, 2);</pre></div>
+<div class="card"><h3>I2C (Wire)</h3>
+<svg viewBox="0 0 260 120" role="img" aria-label="Схема шины I2C"><rect x="5" y="10" width="60" height="44" rx="8" fill="#00979d"/><text class="h" x="15" y="37">UNO</text>
+<path d="M65 24H255M65 42H255" stroke="#e0a050" stroke-width="3"/><text class="t" x="232" y="20">SDA</text><text class="t" x="232" y="56">SCL</text>
+<g fill="#4c6668"><rect x="80" y="72" width="50" height="40" rx="6"/><rect x="145" y="72" width="50" height="40" rx="6"/><rect x="210" y="72" width="45" height="40" rx="6"/></g>
+<g stroke="#e0a050" stroke-width="2"><path d="M95 24V72M115 42V72M160 24V72M180 42V72M225 24V72M243 42V72"/></g>
+<g class="h" style="font-size:11px"><text x="86" y="97">0x68</text><text x="151" y="97">0x3C</text><text x="213" y="97">0x76</text></g></svg>
+<p>2 провода на много устройств, у каждого свой адрес. UNO: A4 = SDA, A5 = SCL. Нужны подтяжки 4,7 кОм.</p>
+<pre><button class="cp">Копировать</button>Wire.begin();
+Wire.requestFrom(0x68, 6);</pre></div>
+<div class="card"><h3>SPI</h3>
+<svg viewBox="0 0 260 120" role="img" aria-label="Схема шины SPI"><rect x="5" y="20" width="70" height="80" rx="10" fill="#00979d"/><text class="h" x="18" y="64">UNO</text><rect x="185" y="20" width="70" height="80" rx="10" fill="#4c6668"/><text class="h" x="196" y="64">Дисплей</text>
+<g stroke-width="3"><path d="M75 32H185" stroke="#e0a050"/><path d="M75 52H185" stroke="#3fc6cb"/><path d="M75 72H185" stroke="#c9a24a"/><path d="M75 92H185" stroke="#ff7a64"/></g>
+<g class="t" style="font-size:11px"><text x="110" y="28">MOSI 11</text><text x="110" y="48">MISO 12</text><text x="110" y="68">SCK 13</text><text x="110" y="88">SS/CS 10</text></g></svg>
+<p>4 провода, самая быстрая шина: до 8 МГц на AVR. Для SD-карт, TFT-дисплеев и радиомодулей.</p>
+<pre><button class="cp">Копировать</button>SPI.begin();
+byte r = SPI.transfer(0x9F);</pre></div>
+</div>
+<div class="tip">Не находится I2C-устройство? Залейте <b>I2C-сканер</b>: он перебирает адреса 1–126 и печатает отвечающие.</div>
+</div></section>
+
+<style>
+.tline{min-height:190px}
+</style>
+<section class="band alt" id="time"><div class="w">
+<h2>Время, прерывания и таймеры</h2>
+<div class="g g2">
+<div class="card"><h3>Почему <code>delay()</code> — плохая привычка</h3>
+<div class="fig tline"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Сравнение delay и millis">
+<g style="font:13px Golos Text;fill:var(--ink)"><text x="0" y="22">delay(500)</text><text x="0" y="112">millis()</text></g>
+<rect x="0" y="32" width="400" height="34" rx="6" fill="var(--line)"/><rect x="0" y="32" width="250" height="34" rx="6" fill="#ff7a64"/><text x="10" y="54" style="font:600 13px Golos Text;fill:#fff">ждём… кнопку не видим</text><rect x="255" y="32" width="40" height="34" fill="#00979d"/><rect x="300" y="32" width="100" height="34" fill="#ff7a64"/>
+<g fill="#00979d"><rect x="0" y="122" width="34" height="34" rx="4"/><rect x="40" y="122" width="34" height="34" rx="4"/><rect x="80" y="122" width="34" height="34" rx="4"/><rect x="120" y="122" width="34" height="34" rx="4"/><rect x="160" y="122" width="34" height="34" rx="4"/><rect x="200" y="122" width="34" height="34" rx="4"/><rect x="240" y="122" width="34" height="34" rx="4"/><rect x="280" y="122" width="34" height="34" rx="4"/><rect x="320" y="122" width="34" height="34" rx="4"/><rect x="360" y="122" width="34" height="34" rx="4"/></g>
+<text x="0" y="180" style="font:13px Golos Text;fill:var(--mut)">loop крутится постоянно, проверяя: «пора?»</text></svg></div>
+<pre><button class="cp">Копировать</button>unsigned long prev = 0;
+void loop() {
+  if (millis() - prev &gt;= 500) {  // верно и при переполнении
+    prev = millis();
+    // действие раз в 0,5 с
+  }
+}</pre>
+<p style="margin-top:10px;font-size:15px"><code>millis()</code> переполняется через ~49,7 суток; <code>micros()</code> на AVR 16 МГц шагает по 4 мкс.</p></div>
+<div class="card"><h3>Прерывания</h3>
+<p>Прерывание — «звонок» от пина: МК бросает текущую работу и выполняет функцию-обработчик (ISR).</p>
+<pre><button class="cp">Копировать</button>attachInterrupt(digitalPinToInterrupt(2), isr, RISING);</pre>
+<p style="margin-top:10px">На UNO — только пины 2 и 3. На Mega — 2, 3, 18–21. На 32-битных — почти все.</p>
+<div class="tip"><b>Правила ISR:</b> коротко, без <code>delay()</code> и <code>Serial.print()</code>, общие переменные — <code>volatile</code>, многобайтные читать между <code>noInterrupts()</code> и <code>interrupts()</code>.</div>
+<h3>Таймеры ATmega328P</h3>
+<table><tbody><tr><td>Timer0</td><td>8 бит</td><td>millis(), delay()</td></tr><tr><td>Timer1</td><td>16 бит</td><td>библиотека Servo</td></tr><tr><td>Timer2</td><td>8 бит</td><td>tone(), ШИМ 3 и 11</td></tr></tbody></table>
+<p style="margin-top:10px;font-size:15px">Ещё: EEPROM (<code>EEPROM.update()</code> бережёт ячейки) и сторожевой таймер <code>wdt_enable(WDTO_2S)</code>, который сбросит зависшую плату.</p></div>
+</div>
+</div></section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+.pipe div{background:var(--card);border:2px solid var(--teal);border-radius:12px;padding:14px;position:relative}
+.pipe div::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:12px;background:var(--teal);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px Unbounded}
+@media(max-width:800px){.pipe{grid-template-columns:1fr 1fr}}@media(max-width:480px){.pipe{grid-template-columns:1fr}}
+</style>
+<section class="band" id="tools"><div class="w">
+<h2>Где писать программы</h2>
+<div class="g g3">
+<div class="card"><h3>Arduino IDE 2.x</h3><p>Основная среда: автодополнение, Serial Plotter, менеджеры плат и библиотек, отладчик для поддерживаемых плат.</p></div>
+<div class="card"><h3>PlatformIO</h3><p>Плагин для VS Code: зависимости, юнит-тесты, отладка, сотни плат. Для серьёзных проектов.</p></div>
+<div class="card"><h3>Симуляторы</h3><p><b>Wokwi</b> и <b>Tinkercad Circuits</b> — собирайте схемы в браузере без железа. Для детей — mBlock, Scratch for Arduino.</p></div>
+</div>
+<h3 style="margin-top:32px">Что происходит при нажатии «Загрузить»</h3>
+<div class="pipe">
+<div><b>Предобработка</b><p style="font-size:15px;margin:6px 0 0">В .ino добавляются прототипы функций и <code>#include &lt;Arduino.h&gt;</code>.</p></div>
+<div><b>Компиляция</b><p style="font-size:15px;margin:6px 0 0">avr-gcc, arm-none-eabi-gcc или xtensa-gcc — в зависимости от платы.</p></div>
+<div><b>Линковка</b><p style="font-size:15px;margin:6px 0 0">Код соединяется с ядром Arduino и библиотеками.</p></div>
+<div><b>Загрузка</b><p style="font-size:15px;margin:6px 0 0">avrdude, bossac или esptool передают прошивку загрузчику.</p></div>
+</div>
+<p style="margin-top:16px">Для CI и командной строки есть <b>arduino-cli</b>, для IoT в браузере — <b>Arduino Cloud</b> с OTA-обновлениями и дашбордами.</p>
+</div></section>
+
+<style>
+.loopsv{max-width:460px;width:100%;height:auto}
+.tb i{display:inline-block;height:14px;border-radius:3px;vertical-align:middle}
+</style>
+<section class="band alt" id="lang"><div class="w">
+<h2>Язык Arduino</h2>
+<div class="g g2">
+<div class="card"><h3>Скелет любого скетча</h3>
+<svg class="loopsv" viewBox="0 0 400 200" role="img" aria-label="setup выполняется один раз, loop повторяется">
+<rect x="10" y="70" width="110" height="60" rx="12" fill="#e0a050"/><text x="30" y="106" style="font:700 16px JetBrains Mono;fill:#fff">setup()</text>
+<path d="M120 100H180" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="185" y="70" width="110" height="60" rx="12" fill="#00979d"/><text x="210" y="106" style="font:700 16px JetBrains Mono;fill:#fff">loop()</text>
+<path d="M295 85C370 40 370 160 295 115" stroke="#00979d" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+<text x="10" y="160" style="font:13px Golos Text;fill:var(--mut)">один раз</text><text x="185" y="160" style="font:13px Golos Text;fill:var(--mut)">бесконечно</text></svg>
+<pre><button class="cp">Копировать</button>const int ledPin = 13;
+void setup() {
+  pinMode(ledPin, OUTPUT);
+}
+void loop() {
+  digitalWrite(ledPin, HIGH); delay(500);
+  digitalWrite(ledPin, LOW);  delay(500);
+}</pre></div>
+<div class="card"><h3>Типы данных: AVR против 32 бит</h3>
+<table class="tb"><thead><tr><th>Тип</th><th>AVR</th><th>ARM / ESP</th></tr></thead><tbody id="types"></tbody></table>
+<div class="tip">Пишите <code>uint8_t</code>, <code>int16_t</code>, <code>uint32_t</code> — тогда размер одинаков на любой плате.</div></div>
+</div>
+<div class="g g3" style="margin-top:16px">
+<div class="card"><h3>Ловушка <code>map()</code></h3><p>Считает только целыми и не ограничивает результат. Сочетайте с <code>constrain(x, a, b)</code>.</p></div>
+<div class="card"><h3><code>String</code> опасен</h3><p>На AVR дробит кучу, и через часы или дни плата падает. Используйте <code>char buf[32]</code> и <code>snprintf()</code>.</p></div>
+<div class="card"><h3>Экономим SRAM</h3><p><code>Serial.println(F("текст"))</code> — строка останется во Flash. Для таблиц — <code>PROGMEM</code>.</p></div>
+</div>
+</div></section>
+
+<style>
+.libs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.libs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.libs b{display:block;font-family:"JetBrains Mono";font-size:14px;color:var(--deep)}
+.libs span{font-size:14.5px;color:var(--mut)}
+</style>
+<section class="band" id="libs"><div class="w">
+<h2>Библиотеки</h2>
+<p>Устанавливаются через менеджер в IDE, из ZIP-архива или распаковкой в папку <code>libraries/</code>. Встроены в ядро: EEPROM, Servo, SPI, Wire, SoftwareSerial, SD, LiquidCrystal, Stepper, Keyboard/Mouse.</p>
+<div class="libs" id="libsL"></div>
+<div class="tip">Проверяйте архитектуру: библиотека только для AVR не соберётся под ESP32. В долгих проектах фиксируйте версии.</div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.calc label{display:block;margin:8px 0 2px;font-weight:500}
+.loads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="elec"><div class="w">
+<h2>Минимум электроники</h2>
+<div class="g g3">
+<div class="card"><h3>Закон Ома</h3><svg viewBox="0 0 200 150" style="width:100%;max-width:220px;height:auto" aria-label="Треугольник закона Ома"><path d="M100 10L190 140H10z" fill="#00979d"/><path d="M45 90H155M100 90V140" stroke="#fff" stroke-width="3"/><g style="font:700 26px Unbounded;fill:#fff"><text x="88" y="72">U</text><text x="48" y="128">I</text><text x="125" y="128">R</text></g></svg><p><b>U = I·R</b>, <b>P = U·I</b>. Закройте пальцем нужную букву — останется формула.</p></div>
+<div class="card"><h3>Кнопка и дребезг</h3>
+<svg viewBox="0 0 260 110" style="width:100%;height:auto" role="img" aria-label="Дребезг контактов"><path d="M5 20H70V90H78V25H84V90H90V35H96V90H104V90H255" stroke="#e0a050" stroke-width="3" fill="none"/><rect x="70" y="5" width="60" height="100" fill="#ff7a64" opacity=".18"/><text x="140" y="45" style="font:13px Golos Text;fill:var(--ink)">1–10 мс</text><text x="140" y="62" style="font:13px Golos Text;fill:var(--ink)">контакт «прыгает»</text></svg>
+<p>Кнопка между пином и GND, пин — <code>INPUT_PULLUP</code>: нажата = LOW. Игнорируйте изменения короче 30–50 мс.</p></div>
+<div class="card"><h3>Делитель напряжения</h3><svg viewBox="0 0 200 130" style="width:100%;max-width:220px;height:auto" aria-label="Делитель"><path d="M30 10V30M30 70V80H100M30 80V90M30 120V128" stroke="var(--ink)" stroke-width="3"/><rect x="18" y="30" width="24" height="40" fill="#e0a050"/><rect x="18" y="90" width="24" height="30" fill="#e0a050"/><circle cx="100" cy="80" r="5" fill="#00979d"/><g style="font:13px Golos Text;fill:var(--ink)"><text x="46" y="54">R1</text><text x="46" y="110">R2</text><text x="110" y="84">Vout → A0</text><text x="40" y="14">Vcc</text></g></svg>
+<p><b>Vout = Vcc·R2 / (R1 + R2)</b>. Так подключают фоторезистор и термистор.</p></div>
+</div>
+
+<h3 style="margin-top:28px">Калькулятор резистора для светодиода</h3>
+<div class="card calc">
+<div><label for="lv">Питание</label><select id="lv"><option value="5">5 В (UNO, Nano)</option><option value="3.3">3,3 В (ESP32, Nano 33)</option></select>
+<label for="lc">Цвет светодиода</label><select id="lc"><option value="2">Красный (≈2,0 В)</option><option value="2.1">Жёлтый (≈2,1 В)</option><option value="2.2">Зелёный (≈2,2 В)</option><option value="3">Синий (≈3,0 В)</option><option value="3.1">Белый (≈3,1 В)</option></select>
+<label for="li">Ток: <b id="liV">10 мА</b></label><input type="range" id="li" min="2" max="20" value="10"></div>
+<div><svg viewBox="0 0 300 120" style="width:100%;height:auto" role="img" aria-label="Схема: пин, резистор, светодиод, земля"><path d="M10 60H70M130 60H180M215 60H290" stroke="var(--ink)" stroke-width="3"/><rect x="70" y="45" width="60" height="30" fill="#e0a050" rx="4"/><path d="M180 40V80L215 60z" id="ledTri" fill="#ff4b3a"/><path d="M215 40V80" stroke="var(--ink)" stroke-width="3"/><g style="font:13px Golos Text;fill:var(--ink)"><text x="10" y="40">пин</text><text x="265" y="40">GND</text></g><text id="rLab" x="70" y="100" style="font:700 15px JetBrains Mono;fill:var(--deep)">330 Ом</text></svg>
+<div class="kv"><div><small>Расчёт</small><span class="big" id="rCalc">300 Ом</span></div><div><small>Ставим стандартный</small><span class="big" id="rStd">330 Ом</span></div></div>
+<p id="rNote" style="font-size:15px;margin-top:8px"></p></div>
+</div>
+
+<h3 style="margin-top:28px">Чем включать мощную нагрузку</h3>
+<div class="loads">
+<div class="card"><h3>NPN-транзистор</h3><p>2N2222, BC547 — до ~500 мА. База через резистор 1 кОм.</p></div>
+<div class="card"><h3>Логический MOSFET</h3><p>IRLZ44N, AO3400 — большие токи без нагрева. Затвор через 100 Ом + 10 кОм на GND.</p></div>
+<div class="card"><h3>Реле</h3><p>Развязка с сетью. Обмотку — через транзистор и <b>обязательно</b> с диодом 1N4007.</p></div>
+<div class="card"><h3>Драйвер моторов</h3><p>L298N, TB6612FNG — коллекторные; A4988, DRV8825, TMC2209 — шаговые.</p></div>
+</div>
+<div class="tip warn">Моторы и реле <b>нельзя</b> питать от пина 5V платы. Только отдельный источник и общий GND.</div>
+</div></section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:5px solid var(--c)}
+.sc h3{font-size:16px;margin-bottom:4px}
+.sc .ty{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--c);color:#fff;margin-bottom:6px}
+.sc p{font-size:14.5px;margin:0}
+</style>
+<section class="band" id="sens"><div class="w">
+<h2>Датчики, дисплеи и приводы</h2>
+<p>Фильтр по интерфейсу подключения:</p>
+<div class="tabs" id="sfil"></div>
+<div class="sgrid" id="sL"></div>
+<div class="g g3" style="margin-top:20px">
+<div class="card"><h3>Дисплеи</h3><p>LCD 1602 (лучше через I2C-плату PCF8574), OLED SSD1306 128×64, цветные TFT ILI9341/ST7735 по SPI, семисегментные через TM1637/MAX7219.</p></div>
+<div class="card"><h3>Ленты и матрицы</h3><p>WS2812B (FastLED) и MAX7219 8×8. Адресные ленты на AVR блокируют прерывания во время вывода.</p></div>
+<div class="card"><h3>Приводы</h3><p>Сервоприводы SG90/MG996R: импульс 500–2400 мкс, 50 Гц, отдельное питание до 1–2 А. Шаговые 28BYJ-48 и NEMA 17 — библиотека AccelStepper.</p></div>
+</div>
+</div></section>
+
+<style>
+.meter{height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;transition:width .2s,background .2s}
+</style>
+<section class="band alt" id="power"><div class="w">
+<h2>Питание</h2>
+<div class="card" style="padding:0;overflow:hidden"><table class="stack"><thead><tr><th>Источник</th><th>Куда</th><th>Напряжение</th><th>Важно</th></tr></thead><tbody>
+<tr><td>USB</td><td>разъём</td><td>5 В</td><td>порт USB 2.0 даёт ~500 мА</td></tr>
+<tr><td>Jack / Vin</td><td>штекер 2,1 мм</td><td>7–12 В</td><td>через линейный стабилизатор; выше 12 В — перегрев</td></tr>
+<tr><td>Пин 5V</td><td>напрямую</td><td>ровно 5 В</td><td>мимо стабилизатора и без защиты от переполюсовки</td></tr>
+<tr><td>Пин 3V3</td><td>выход</td><td>3,3 В</td><td>до ~50 мА у UNO R3, 150 мА у R4</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:28px">Калькулятор: греется ли стабилизатор</h3>
+<div class="card calc">
+<div><label for="vin">Напряжение на Vin: <b id="vinV">9 В</b></label><input type="range" id="vin" min="7" max="15" step="0.5" value="9">
+<label for="cur">Ток схемы: <b id="curV">0,20 А</b></label><input type="range" id="cur" min="0.02" max="0.6" step="0.01" value="0.2"></div>
+<div><small style="color:var(--mut)">Рассеивается тепла: (Vin − 5) · I</small><div class="big" id="pwr">0,80 Вт</div><div class="meter"><i id="pwrM"></i></div><p id="pwrN" style="font-size:15px"></p></div>
+</div>
+<div class="g g2" style="margin-top:16px">
+<div class="card"><h3>Правила надёжного питания</h3><p>1. Общая земля у всех источников.<br>2. Моторы, серво, ленты — от своего БП.<br>3. Конденсатор 100 нФ у каждого модуля, 100–470 мкФ на входе.<br>4. «Непонятные перезагрузки» часто означают перегруженный USB-порт.</p></div>
+<div class="card"><h3>Батарейный режим</h3><p>Сон power-down: сам МК потребляет ~0,1–0,2 мкА. <code>LowPower.powerDown(SLEEP_8S, ADC_OFF, BOD_OFF);</code></p><p>Голый ATmega328P на батарейке живёт месяцы, а UNO целиком — дни: тратят стабилизатор, светодиоды и USB-чип.</p></div>
+</div>
+</div></section>
+
+<style>
+.rng div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
+.rng i{display:block;height:26px;border-radius:6px;background:linear-gradient(90deg,var(--teal),#3fc6cb);position:relative}
+.rng em{font-style:normal;font-size:14px;color:var(--mut);white-space:nowrap}
+</style>
+<section class="band" id="net"><div class="w">
+<h2>Связь и сети</h2>
+<div class="g g2">
+<div class="card"><h3>Дальность беспроводной связи</h3><p style="font-size:14px;color:var(--mut)">Шкала логарифмическая: каждое деление — в 10 раз дальше.</p><div class="rng" id="rng"></div></div>
+<div class="card"><h3>Проводные</h3><p><b>UART</b> — ПК, GPS, GSM-модем SIM800.<br><b>RS-485 / Modbus</b> — промышленные сети, модуль MAX485.<br><b>CAN</b> — автомобильная шина, MCP2515 (у UNO R4 контроллер встроен).<br><b>Ethernet</b> — шилды W5100/W5500.</p>
+<h3>Протоколы верхнего уровня</h3><p><b>MQTT</b> (PubSubClient) — лёгкий обмен для IoT; <b>HTTP + JSON</b> (ArduinoJson); <b>Blynk, Arduino IoT Cloud</b> — готовые облака; <b>WebSocket</b> на ESP32.</p></div>
+</div>
+<h3 style="margin-top:28px">Шилды — «бутерброд» из плат</h3>
+<div class="libs" id="shL"></div>
+<div class="tip">Перед покупкой шилда проверьте, какие пины он занимает и какая у него логика. Классические шилды — 5 В: UNO R4 с ними совместима, Due и GIGA — нет.</div>
+</div></section>
+
+<style>
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.ladder div{border-radius:10px;padding:10px 12px;color:#fff;font-size:14.5px;font-weight:500}
+.ptabs pre{display:none}.ptabs pre.on{display:block}
+</style>
+<section class="band alt" id="proj"><div class="w">
+<h2>Проекты и шаблоны кода</h2>
+<div class="tabs" id="ptab"></div>
+<div class="ptabs" id="pcode"></div>
+<h3 style="margin-top:28px">Лестница проектов: от простого к сложному</h3>
+<div class="ladder" id="lad"></div>
+</div></section>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px;list-style-position:inside}
+details>div{padding:0 16px 14px}
+.kill{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.kill div{background:light-dark(#fdecea,#2c1715);border:1px solid var(--red);border-radius:10px;padding:12px;font-size:15px}
+</style>
+<section class="band" id="debug"><div class="w">
+<h2>Отладка: что делать, если не работает</h2>
+<p>Главные инструменты: Serial Monitor и Serial Plotter, светодиод-индикатор, логический анализатор для шин, аппаратный отладчик (SWD для SAMD/RA4M1/STM32).</p>
+<div id="errs"></div>
+<h3 style="margin-top:24px">Частые ошибки в коде</h3>
+<div class="g g2"><div class="card"><p>• <code>int</code> переполнился: пишите <code>30L * 1000</code>.<br>• <code>=</code> вместо <code>==</code> в условии.<br>• Выход за границы массива — тихо портит соседние переменные.<br>• <code>while(!Serial)</code> на плате без USB — вечный цикл.</p></div>
+<div class="card"><p>• <code>String</code> в долгоживущем коде — сбой через дни.<br>• <code>delay()</code> там, где нужны параллельные задачи.<br>• «Плавает» аналоговое чтение: нет общего GND или конденсатора, висит вход без подтяжки.<br>• Модуль тянет больше, чем даёт пин или стабилизатор.</p></div></div>
+<h3 style="margin-top:24px">Что убивает платы</h3>
+<div class="kill"><div>Больше VCC на пин: 5 В на 3,3-вольтовую плату</div><div>Замыкание выхода на GND (ток больше 40 мА)</div><div>Катушка реле или мотор без диода</div><div>Переполюсовка питания</div><div>Статическое электричество</div></div>
+</div></section>
+
+<style>
+.ports{display:grid;gap:10px}
+.port{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center}
+.port .bx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.port .bx span{background:var(--card);border:2px solid var(--teal);border-radius:6px;text-align:center;padding:6px 0;font:600 13px "JetBrains Mono"}
+.port .bx span.x{border-style:dashed;opacity:.4}
+</style>
+<section class="band alt" id="pro"><div class="w">
+<h2>Продвинутые темы</h2>
+<div class="g g2">
+<div class="card"><h3>Прямой доступ к портам</h3><p><code>digitalWrite</code> тратит ~50 тактов, запись в регистр — 1–2. Пины UNO разложены по трём портам:</p>
+<div class="ports">
+<div class="port"><b>PORTD</b><div class="bx"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div></div>
+<div class="port"><b>PORTB</b><div class="bx"><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span style="background:#ffd34d;color:#10292b">13</span><span class="x">–</span><span class="x">–</span></div></div>
+<div class="port"><b>PORTC</b><div class="bx"><span>A0</span><span>A1</span><span>A2</span><span>A3</span><span>A4</span><span>A5</span><span class="x">–</span><span class="x">–</span></div></div>
+</div>
+<pre style="margin-top:12px"><button class="cp">Копировать</button>DDRB  |=  (1 &lt;&lt; PB5);  // пин 13 — выход
+PORTB |=  (1 &lt;&lt; PB5);  // HIGH
+PORTB &amp;= ~(1 &lt;&lt; PB5);  // LOW</pre></div>
+<div class="card"><h3>Прерывание по таймеру: 1 раз в секунду</h3>
+<pre><button class="cp">Копировать</button>noInterrupts();
+TCCR1A = 0; TCCR1B = 0; TCNT1 = 0;
+OCR1A = 15624;   // 16e6 / 1024 / 1 - 1
+TCCR1B |= (1 &lt;&lt; WGM12) | (1 &lt;&lt; CS12) | (1 &lt;&lt; CS10);
+TIMSK1 |= (1 &lt;&lt; OCIE1A);
+interrupts();
+ISR(TIMER1_COMPA_vect) { /* каждую секунду */ }</pre>
+<h3 style="margin-top:16px">Ещё</h3><p><b>Голый ATmega / ATtiny85</b>: кварц 16 МГц + 2×22 пФ, 10 кОм на RESET, прошивка через Arduino as ISP.<br><b>FreeRTOS</b>: на ESP32 работает всегда, задачи по ядрам — <code>xTaskCreatePinnedToCore()</code>.<br><b>OTA</b>: прошивка по воздуху на ESP32 и UNO R4 WiFi.<br><b>Оптимизация</b>: целые числа вместо float (на AVR нет FPU), таблицы во Flash.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="alt"><div class="w">
+<h2>Arduino и альтернативы</h2>
+<div class="card" style="padding:0;overflow:hidden"><table class="stack"><thead><tr><th>Платформа</th><th>Плюсы</th><th>Минусы</th><th>Когда выбрать</th></tr></thead><tbody>
+<tr><td><b>Arduino UNO R3</b></td><td>простота, логика 5 В, масса примеров</td><td>слабый МК, мало памяти, нет сети</td><td>обучение, простые устройства</td></tr>
+<tr><td><b>ESP32</b></td><td>Wi-Fi и BLE, 240 МГц, много памяти</td><td>3,3 В, прожорливее, капризный АЦП</td><td>IoT, веб-интерфейсы</td></tr>
+<tr><td><b>Raspberry Pi Pico</b></td><td>2×133 МГц, PIO, дёшево, MicroPython</td><td>нет Wi-Fi в базовой версии</td><td>быстрая периферия</td></tr>
+<tr><td><b>STM32 Blue Pill</b></td><td>72 МГц, много таймеров, недорого</td><td>сложнее старт, 3,3 В</td><td>серьёзный embedded</td></tr>
+<tr><td><b>Raspberry Pi</b></td><td>Linux, Python, камеры, нейросети</td><td>не реального времени, дороже</td><td>видео, ML, серверы</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Фреймворк Arduino работает и на ESP32, RP2040, STM32, nRF52 — ваши навыки переносятся.</p>
+</div></section>
+
+<style>
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0}
+.q p{font-weight:700;margin-bottom:8px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q button.ok{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.q button.no{background:var(--red);border-color:var(--red);color:#fff}
+.q small{display:block;margin-top:8px;color:var(--mut);min-height:1.3em}
+#score{font:700 20px Unbounded;color:var(--deep)}
+</style>
+<section class="band alt" id="quiz"><div class="w">
+<h2>Проверь себя</h2>
+<div id="qL"></div>
+<p id="score" aria-live="polite">Ответов: 0 из 8</p>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+footer{background:var(--pcb);color:#e5f7f6;padding:28px max(5vw,16px);font-size:15px}
+footer a{color:#ffd28a}
+</style>
+<section class="band" id="cheat"><div class="w">
+<h2>Шпаргалка и ресурсы</h2>
+<div class="g g2">
+<pre><button class="cp">Копировать</button>// Пины
+pinMode(p, INPUT/INPUT_PULLUP/OUTPUT);
+digitalWrite(p, HIGH/LOW);  digitalRead(p);
+analogRead(p);              analogWrite(p, 0..255);
+// Время
+millis(); micros(); delay(ms); delayMicroseconds(us);
+// Звук и импульсы
+tone(p, freq[, dur]); noTone(p); pulseIn(p, HIGH[, timeout]);
+// Прерывания
+attachInterrupt(digitalPinToInterrupt(p), fn, RISING);
+// Serial
+Serial.begin(9600); Serial.println(); Serial.available();
+Serial.read(); Serial.parseInt(); Serial.readStringUntil('\n');
+// Математика
+constrain(x,a,b); map(v,0,1023,0,255); random(a,b);</pre>
+<div><h3>Карта пинов UNO R3</h3>
+<table><tbody>
+<tr><td><b>0, 1</b></td><td>UART/USB — не занимать при прошивке</td></tr>
+<tr><td><b>2, 3</b></td><td>внешние прерывания INT0/INT1</td></tr>
+<tr><td><b>3, 5, 6, 9, 10, 11</b></td><td>ШИМ (~)</td></tr>
+<tr><td><b>10–13</b></td><td>SPI; 13 — светодиод L</td></tr>
+<tr><td><b>A0–A5</b></td><td>аналоговые (они же D14–D19); A4/A5 — I2C</td></tr>
+<tr><td><b>AREF</b></td><td>внешнее опорное АЦП</td></tr>
+<tr><td><b>Vin, 5V, 3V3, GND</b></td><td>питание; IOREF — уровень логики</td></tr>
+</tbody></table></div>
+</div>
+<div class="res" style="margin-top:20px">
+<div class="card"><h3>Документация</h3><p><a href="https://docs.arduino.cc">docs.arduino.cc</a> — справочник языка и гайды по платам.</p></div>
+<div class="card"><h3>Проекты</h3><p><a href="https://projecthub.arduino.cc">projecthub.arduino.cc</a> — тысячи проектов с инструкциями.</p></div>
+<div class="card"><h3>Форум</h3><p><a href="https://forum.arduino.cc">forum.arduino.cc</a> — есть русскоязычный раздел.</p></div>
+<div class="card"><h3>Симулятор</h3><p><a href="https://wokwi.com">wokwi.com</a> и Tinkercad Circuits — без железа.</p></div>
+</div>
+<p style="margin-top:16px">Книги: М. Банци «Arduino. Инструментарий», С. Монк «Программирование Arduino», М. Марголис «Изучаем Arduino», Дж. Блум «Exploring Arduino». Главный справочник по UNO — даташит ATmega328P (400+ страниц).</p>
+</div></section>
+<footer>Учебный справочник по Arduino для студентов СПО. Составлен по «Компендиуму по Arduino».</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* плата: пины */
+let h='';for(let i=0;i<18;i++)h+=`<rect x="${258+i*21}" y="60" width="10" height="10" fill="#c9a24a"/>`;$('#dpins').innerHTML=h;
+h='';for(let i=0;i<14;i++)h+=`<rect x="${338+i*20}" y="286" width="8" height="8" fill="#9aa3ab"/><rect x="${338+i*20}" y="356" width="8" height="8" fill="#9aa3ab"/>`;$('#legs').innerHTML=h;
+h='';for(let i=0;i<8;i++)h+=`<rect x="${234+i*20}" y="430" width="10" height="10" fill="#c9a24a"/>`;$('#ppins').innerHTML=h;
+h='';for(let i=0;i<6;i++)h+=`<rect x="${422+i*21}" y="430" width="10" height="10" fill="#c9a24a"/>`;$('#apins').innerHTML=h;
+const parts={usb:['USB-разъём (тип B)','Даёт питание 5 В (до ~500 мА от порта) и связь с компьютером: через него заливают скетч и работает Serial Monitor.'],
+jack:['Разъём питания 2,1 мм','Внешний блок 7–12 В. Напряжение идёт через линейный стабилизатор, поэтому выше 12 В плата сильно греется.'],
+reg:['Стабилизатор 5 В','Линейный: всё лишнее напряжение превращает в тепло, P = (Vin − 5)·I. Для мощных схем берите DC-DC понижайку.'],
+usbchip:['USB-UART (ATmega16U2)','Переводит USB в UART для пинов 0/1. В клонах вместо него стоит CH340 — нужен драйвер.'],
+reset:['Кнопка RESET','Перезапускает программу. Открытие Serial Monitor тоже делает сброс через линию DTR — это нормально.'],
+crystal:['Кварцевый резонатор 16 МГц','Задаёт тактовую частоту: 16 миллионов тактов в секунду. Источник такта выбирается fuse-битами.'],
+led:['Светодиоды L, ON, TX/RX','L подключён к пину 13 (LED_BUILTIN) — для первого скетча Blink. ON — питание, TX/RX мигают при обмене данными.'],
+digital:['Цифровые пины 0–13','Вход или выход, 0 или 5 В. Пины с «~» (3, 5, 6, 9, 10, 11) умеют ШИМ. 0/1 — UART, 10–13 — SPI, 2/3 — прерывания.'],
+mcu:['ATmega328P — мозг платы','8-битный AVR, 16 МГц: 32 КБ Flash для программы, 2 КБ SRAM для переменных, 1 КБ EEPROM. В DIP-корпусе его можно заменить.'],
+icsp:['Разъём ICSP','Прошивка МК напрямую программатором (USBasp, ArduinoISP). Тут же продублированы линии SPI.'],
+power:['Пины питания','IOREF, RESET, 3V3 (до ~50 мА), 5V, GND, Vin. Моторы отсюда не питайте!'],
+analog:['Аналоговые входы A0–A5','10-битный АЦП: 0–5 В → 0–1023. A4 и A5 — это ещё и шина I2C (SDA/SCL).']};
+$$('.hs').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');const f=()=>{$$('.hs').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');const p=parts[g.dataset.k];$('#info').innerHTML=`<h3></h3><p></p>`;$('#info h3').textContent=p[0];$('#info p').textContent=p[1]};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+/* платы */
+const B={avr:[['UNO R3','ATmega328P','16 МГц','32 КБ','2 КБ','5 В','эталон, МК съёмный'],['Nano','ATmega328P','16 МГц','32 КБ','2 КБ','5 В','компактная, в макетку'],['Mega 2560','ATmega2560','16 МГц','256 КБ','8 КБ','5 В','54 пина, 4 UART'],['Leonardo','ATmega32U4','16 МГц','32 КБ','2,5 КБ','5 В','нативный USB, клавиатура/мышь'],['Micro','ATmega32U4','16 МГц','32 КБ','2,5 КБ','5 В','маленький Leonardo'],['Pro Mini','ATmega328P','8/16 МГц','32 КБ','2 КБ','3,3/5 В','без USB, для батареек']],
+arm:[['Due','SAM3X8E (M3)','84 МГц','512 КБ','96 КБ','3,3 В','не терпит 5 В на пинах'],['Zero','SAMD21 (M0+)','48 МГц','256 КБ','32 КБ','3,3 В','ЦАП 10 бит, отладка EDBG'],['Nano 33 IoT','SAMD21 + NINA','48 МГц','256 КБ','32 КБ','3,3 В','Wi-Fi + BLE'],['Nano 33 BLE Sense','nRF52840 (M4F)','64 МГц','1 МБ','256 КБ','3,3 В','BLE, IMU, микрофон'],['UNO R4 Minima','RA4M1 (M4)','48 МГц','256 КБ','32 КБ','5 В','ЦАП 12 бит, CAN'],['UNO R4 WiFi','RA4M1 + ESP32-S3','48 МГц','256 КБ','32 КБ','5 В','Wi-Fi, матрица 12×8'],['GIGA R1 WiFi','STM32H747','480+240 МГц','2 МБ','1 МБ','3,3 В','2 ядра, камера, дисплей'],['Nano ESP32','ESP32-S3','240 МГц','16 МБ','512 КБ','3,3 В','Wi-Fi/BLE, MicroPython']],
+pro:[['Portenta H7','STM32H747','480+240 МГц','2 МБ','1 МБ','3,3 В','промышленные модули'],['Portenta X8','i.MX 8M Mini + МК','—','—','—','3,3 В','Linux + микроконтроллер'],['Machine Control','Portenta H7','—','—','—','24 В вх/вых','промышленный ввод-вывод'],['Opta','STM32H747','480 МГц','—','—','12–24 В','ПЛК на DIN-рейку']]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const showB=f=>{$('#btab').innerHTML=B[f].map(r=>`<tr>${r.map((c,i)=>`<td${i>1&&i<5?' class="n"':''}>${i?esc(c):'<b>'+esc(c)+'</b>'}</td>`).join('')}</tr>`).join('');$$('#btabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.f===f))};
+$$('#btabs .btn').forEach(b=>b.onclick=()=>showB(b.dataset.f));showB('avr');
+const P=[['Первые проекты','UNO R3 или UNO R4 Minima — работают почти все примеры и шилды.'],['Компактно','Nano или Micro.'],['Много пинов','Mega 2560: 54 цифровых пина и 4 UART.'],['Клавиатура / джойстик по USB','Leonardo, Micro, UNO R4 — у них нативный USB.'],['Wi-Fi и Bluetooth','UNO R4 WiFi, Nano ESP32, Nano 33 IoT/BLE.'],['Дисплеи и мощность','GIGA R1, Portenta или ESP32/RP2040.']];
+$('#pick').innerHTML=P.map((p,i)=>`<button class="btn" data-i="${i}">${p[0]}</button>`).join('');
+$$('#pick .btn').forEach(b=>b.onclick=()=>{$$('#pick .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#pickOut').innerHTML=`<b>${P[b.dataset.i][0]}:</b> ${P[b.dataset.i][1]}`});
+/* SRAM */
+let hp=8,st=10;const G=22;
+const drawM=()=>{const free=100-G-hp-st;$('#sHeap').style.width=hp+'%';$('#sStack').style.width=st+'%';$('#sFree').textContent=free>6?'свободно':'';$('#crash').textContent=free<=0?'Стек и куча встретились — данные испорчены, плата зависла!':free<15?'Осторожно: свободной памяти почти нет.':''};
+$('#bStr').onclick=()=>{hp=Math.min(hp+9,78-st);drawM()};$('#bFn').onclick=()=>{st=Math.min(st+8,78-hp);drawM()};$('#bRst').onclick=()=>{hp=8;st=10;drawM()};drawM();
+/* ШИМ */
+const pw=$('#pw'),pwS=$('#pwS');
+const drawP=()=>{const v=+pw.value,d=v/255;$('#pwV').textContent=v;$('#pwD').textContent=Math.round(d*100)+'%';$('#pwU').textContent=(5*d).toFixed(2).replace('.',',')+' В';$('#ledC').setAttribute('opacity',.08+d*.92);
+let p='M0 130';for(let k=0;k<4;k++){const x=k*80,w=80*d;p+=d===0?` H${x+80}`:d===1?` V20 H${x+80}`:` V20 H${x+w} V130 H${x+80}`}
+pwS.innerHTML=`<line x1="0" x2="320" y1="${130-110*d}" y2="${130-110*d}" stroke="#e0a050" stroke-dasharray="6 5" stroke-width="2"/><path d="${p}" fill="none" stroke="#00979d" stroke-width="3"/><text x="4" y="14" style="font:12px Golos Text;fill:var(--mut)">5 В</text>`};
+pw.oninput=drawP;drawP();
+/* АЦП */
+const drawA=()=>{const v=+$('#ad').value,r=+$('#ref').value,raw=Math.min(1023,Math.round(v/r*1023));$('#adV').textContent=v.toFixed(2).replace('.',',')+' В';$('#adR').textContent=raw;
+$('#bits').innerHTML=raw.toString(2).padStart(10,'0').split('').map(b=>`<span class="${b==='1'?'on':''}">${b}</span>`).join('');
+$('#adN').textContent=v>r?`Вход выше опорного ${String(r).replace('.',',')} В — АЦП упёрся в 1023.`:`Шаг одного деления: ${(r/1023*1000).toFixed(1).replace('.',',')} мВ`};
+$('#ad').oninput=drawA;$('#ref').onchange=drawA;drawA();
+/* типы */
+const T=[['bool',1,1],['char / byte',1,1],['int',2,4],['unsigned int',2,4],['long',4,4],['float',4,4],['double',4,8]];
+$('#types').innerHTML=T.map(t=>`<tr><td><code>${t[0]}</code></td><td><i style="width:${t[1]*10}px;background:var(--cu)"></i> ${t[1]} Б</td><td><i style="width:${t[2]*10}px;background:var(--teal)"></i> ${t[2]} Б</td></tr>`).join('');
+/* библиотеки */
+const L=[['FastLED','адресные ленты WS2812'],['AccelStepper','шаговики с разгоном'],['DHT sensor library','DHT11 / DHT22'],['DallasTemperature','DS18B20 по 1-Wire'],['U8g2 / SSD1306','OLED-дисплеи'],['LiquidCrystal_I2C','LCD 1602 по I2C'],['RTClib','часы DS3231 / DS1307'],['MFRC522','RFID RC522'],['RF24 / RadioHead','nRF24L01, LoRa'],['PubSubClient','MQTT-клиент'],['ArduinoJson','разбор JSON'],['Blynk','приложение для IoT'],['Encoder / PID_v1','энкодеры, ПИД'],['Low-Power','сон AVR'],['Adafruit Sensor','единый API датчиков']];
+$('#libsL').innerHTML=L.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
+/* резистор */
+const E=[10,12,15,18,22,27,33,39,47,56,68,82];
+const std=r=>{for(let d=1;d<1e6;d*=10)for(const e of E)if(e*d>=r)return e*d;return r};
+const drawR=()=>{const vc=+$('#lv').value,vf=+$('#lc').value,i=+$('#li').value/1000;$('#liV').textContent=$('#li').value+' мА';$('#ledTri').setAttribute('fill',{2:'#ff4b3a',2.1:'#ffc928',2.2:'#33c24d',3:'#3b7bff',3.1:'#e9eef0'}[vf]);
+if(vf>=vc-0.2){$('#rCalc').textContent='—';$('#rStd').textContent='—';$('#rLab').textContent='?';$('#rNote').textContent='Напряжения питания почти не хватает, светодиод будет светить тускло или нестабильно.';return}
+const r=(vc-vf)/i,s=std(r);$('#rCalc').textContent=Math.round(r)+' Ом';$('#rStd').textContent=s+' Ом';$('#rLab').textContent=s+' Ом';$('#rNote').textContent=`R = (${String(vc).replace('.',',')} − ${String(vf).replace('.',',')}) / ${(i).toFixed(3).replace('.',',')} А. Берём ближайший больший из ряда E12. Мощность на резисторе ≈ ${((vc-vf)*i*1000).toFixed(0)} мВт.`};
+['#lv','#lc'].forEach(s=>$(s).onchange=drawR);$('#li').oninput=drawR;drawR();
+/* стабилизатор */
+const drawH=()=>{const v=+$('#vin').value,c=+$('#cur').value,p=(v-5)*c;$('#vinV').textContent=String(v).replace('.',',')+' В';$('#curV').textContent=c.toFixed(2).replace('.',',')+' А';$('#pwr').textContent=p.toFixed(2).replace('.',',')+' Вт';
+const m=$('#pwrM');m.style.width=Math.min(100,p/2.5*100)+'%';m.style.background=p<0.5?'#1f9d55':p<1?'#e0a050':'#d6402b';
+$('#pwrN').textContent=p<0.5?'Норма: стабилизатор слегка тёплый.':p<1?'Горячо. Лучше снизить Vin или ток.':'Перегрев! Нужна DC-DC понижайка (MP1584, LM2596).'};
+$('#vin').oninput=drawH;$('#cur').oninput=drawH;drawH();
+/* датчики */
+const IF={'I2C':'#00979d','SPI':'#7a5cc4','1-Wire':'#e0a050','Аналог':'#d6402b','Цифровой':'#3a7bd5'};
+const S=[['DHT11 / DHT22','влажность и температура','1-Wire','опрашивать не чаще раз в 1–2 с'],['DS18B20','температура −55…+125 °C','1-Wire','у каждого 64-битный адрес'],['BME280 / BMP280','давление, температура','I2C','барометр и высотомер, 3,3 В'],['MPU6050','акселерометр + гироскоп','I2C','6 осей'],['DS3231','часы реального времени','I2C','±2 ppm, батарейка CR2032'],['INA219','ток, напряжение, мощность','I2C','до 26 В и 3,2 А'],['RC522','RFID 13,56 МГц','SPI','метки Mifare, 3,3 В'],['HC-SR04','расстояние 2–400 см','Цифровой','Echo 5 В: для 3,3 В плат нужен делитель'],['HC-SR501 (PIR)','движение','Цифровой','крутилки чувствительности и задержки'],['Энкодер EC11','вращение ручки','Цифровой','через прерывания'],['HX711','весы (тензодатчик)','Цифровой','24-битный АЦП'],['MQ-2 / MQ-135','газ и дым','Аналог','нагреватель: прогрев и калибровка'],['Фоторезистор','освещённость','Аналог','через делитель, нелинейный'],['Ёмкостный датчик почвы','влажность почвы','Аналог','не ржавеет, в отличие от резистивного']];
+const drawS=f=>{$('#sL').innerHTML=S.filter(s=>!f||s[2]===f).map(s=>`<div class="sc" style="--c:${IF[s[2]]}"><span class="ty">${s[2]}</span><h3>${s[0]}</h3><p><b>${s[1]}</b>. ${s[3]}</p></div>`).join('');$$('#sfil .btn').forEach(b=>b.classList.toggle('on',b.dataset.f===(f||'')))};
+$('#sfil').innerHTML=`<button class="btn" data-f="">Все</button>`+Object.keys(IF).map(k=>`<button class="btn" data-f="${k}">${k}</button>`).join('');
+$$('#sfil .btn').forEach(b=>b.onclick=()=>drawS(b.dataset.f));drawS('');
+/* дальность */
+const R=[['ИК-пульт',5,'метры'],['Bluetooth Classic',10,'~10 м'],['Bluetooth LE',50,'10–50 м'],['Wi-Fi',60,'десятки метров'],['nRF24L01+',100,'до 100 м'],['nRF24 + усилитель',1000,'до 1 км'],['LoRa',10000,'километры'],['GSM / LTE',100000,'вся сотовая сеть']];
+$('#rng').innerHTML=R.map(r=>`<div><span>${r[0]}</span><span style="display:flex;align-items:center;gap:8px"><i style="width:${Math.log10(r[1])/5*85}%"></i><em>${r[2]}</em></span></div>`).join('');
+/* шилды */
+const SH=[['Ethernet Shield','сеть W5100/W5500 + microSD'],['Motor Shield','2 мотора до 2 А (L298P)'],['LCD Keypad','дисплей 1602 + 5 кнопок'],['Relay Shield','4 реле с развязкой'],['Proto Shield','макетное поле'],['CNC Shield','4 драйвера A4988, GRBL'],['Data Logging','часы + SD-карта'],['Sensor Shield','пины с питанием для датчиков']];
+$('#shL').innerHTML=SH.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
+/* проекты */
+const PR=[['Blink',`void setup() { pinMode(LED_BUILTIN, OUTPUT); }
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH); delay(500);
+  digitalWrite(LED_BUILTIN, LOW);  delay(500);
+}`],['Кнопка + прерывание',`const int btn = 2;
+volatile bool pressed = false;
+volatile unsigned long lastIsr = 0;
+void isr() {
+  if (millis() - lastIsr > 50) { pressed = true; lastIsr = millis(); }
+}
+void setup() {
+  pinMode(btn, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(btn), isr, FALLING);
+}
+void loop() {
+  if (pressed) { pressed = false; /* действие */ }
+}`],['Дальномер HC-SR04',`long readDistanceCm(int trig, int echo) {
+  digitalWrite(trig, LOW);  delayMicroseconds(2);
+  digitalWrite(trig, HIGH); delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+  long us = pulseIn(echo, HIGH, 30000); // таймаут 30 мс
+  return us / 58;                       // ~58 мкс на 1 см
+}`],['Серво от потенциометра',`#include <Servo.h>
+Servo s;
+void setup() { s.attach(9); }
+void loop() {
+  int angle = map(analogRead(A0), 0, 1023, 0, 180);
+  s.write(angle);
+  delay(15);
+}`],['Конечный автомат',`enum State { IDLE, RUNNING, DONE };
+State state = IDLE;
+unsigned long t0;
+void loop() {
+  switch (state) {
+    case IDLE:    if (startButtonPressed()) { state = RUNNING; t0 = millis(); } break;
+    case RUNNING: if (millis() - t0 > 5000) state = DONE; break;
+    case DONE:    state = IDLE; break;
+  }
+}`]];
+$('#ptab').innerHTML=PR.map((p,i)=>`<button class="btn${i?'':' on'}" data-i="${i}">${p[0]}</button>`).join('');
+$('#pcode').innerHTML=PR.map((p,i)=>`<pre class="${i?'':'on'}"><button class="cp">Копировать</button>${esc(p[1])}</pre>`).join('');
+$$('#ptab .btn').forEach(b=>b.onclick=()=>{$$('#ptab .btn').forEach(x=>x.classList.toggle('on',x===b));$$('#pcode pre').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.i))});
+const LD=['Ночник с фоторезистором','Метеостанция BME280 + OLED + SD','Умная теплица','Парктроник с пищалкой','Bluetooth-машинка HC-05 + L298N','RFID-замок RC522 + серво','Робот объезда препятствий','Весы на HX711','Гирлянда WS2812B','Wi-Fi-логгер с MQTT','Метеостанция ESP32 + веб + OTA','GRBL-плоттер на CNC Shield'];
+$('#lad').innerHTML=LD.map((t,i)=>`<div style="background:color-mix(in srgb,#00979d ${100-i*6}%,#b8661a)"><b>${i+1}.</b> ${t}</div>`).join('');
+/* ошибки */
+const ER=[['avrdude: programmer is not responding','Не выбран порт или плата; порт занят другой программой; на пинах 0/1 висит модуль — отключите на время прошивки; умер загрузчик — перешейте через ICSP.'],['Порт не появляется в IDE','Кабель «только для зарядки» — нужен кабель с данными. Не установлен драйвер CH340/CP2102.'],['not in sync на Nano','Выберите процессор «ATmega328P (Old Bootloader)».'],['Плата перезагружается при открытии Serial Monitor','Это нормально для UNO: открытие порта дёргает DTR и делает авто-сброс.']];
+$('#errs').innerHTML=ER.map(e=>`<details><summary>${esc(e[0])}</summary><div>${e[1]}</div></details>`).join('');
+/* тест */
+const Q=[['Сколько SRAM у ATmega328P (UNO R3)?',['2 КБ','32 КБ','1 КБ'],0,'Flash — 32 КБ, SRAM всего 2 КБ.'],['Какой диапазон возвращает analogRead() на UNO?',['0–255','0–1023','0–4095'],1,'АЦП 10-битный: 2¹⁰ = 1024 значения.'],['На каких пинах UNO есть ШИМ?',['любых','3, 5, 6, 9, 10, 11','только 13'],1,'Они отмечены значком «~».'],['Какие пины UNO — шина I2C?',['A4 и A5','0 и 1','11 и 13'],0,'A4 = SDA, A5 = SCL.'],['Что обязательно ставить параллельно обмотке реле?',['конденсатор','обратный диод','светодиод'],1,'Диод 1N4007 гасит выброс самоиндукции.'],['Красный светодиод (2 В, 10 мА) от 5 В. Какой резистор?',['33 Ом','330 Ом','3,3 кОм'],1,'(5 − 2) / 0,01 = 300 Ом → ближайший 330 Ом.'],['Сколько байт занимает int на ESP32?',['2','4','8'],1,'На AVR — 2, на 32-битных — 4.'],['Чем заменить delay() в многозадачном скетче?',['while(1)','проверкой millis()','String'],1,'Неблокирующий паттерн: if (millis() − prev ≥ period).']];
+let done=0,ok=0;
+$('#qL').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn" data-j="${j}">${o}</button>`).join('')}</div><small></small></div>`).join('');
+$$('.q').forEach(d=>{const q=Q[d.dataset.i];d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.a)return;d.dataset.a=1;done++;const r=+b.dataset.j===q[2];if(r)ok++;b.classList.add(r?'ok':'no');d.querySelectorAll('button')[q[2]].classList.add('ok');d.querySelector('small').textContent=(r?'Верно! ':'Не совсем. ')+q[3];$('#score').textContent=`Ответов: ${done} из ${Q.length}, верно: ${ok}`+(done===Q.length?(ok>=7?' — отлично!':ok>=5?' — хорошо!':' — перечитайте разделы выше.'):'')})});
+/* копирование */
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const t=b.parentElement.textContent.replace(b.textContent,'').trim();try{await navigator.clipboard.writeText(t);b.textContent='Скопировано'}catch(_){b.textContent='Выделите вручную'}setTimeout(()=>b.textContent='Копировать',1500)});
+}
+</script>
+</body>
+</html>
